@@ -3,12 +3,13 @@ package com.phoenyx.lunarus.commands.modcommands;
 import java.awt.Color;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.util.ArrayList;
 import java.util.concurrent.TimeUnit;
 
 import org.json.JSONObject;
 
-import com.jagrosh.jdautilities.command.Command;
-import com.jagrosh.jdautilities.command.CommandEvent;
+import com.jagrosh.jdautilities.command.SlashCommand;
+import com.jagrosh.jdautilities.command.SlashCommandEvent;
 import com.phoenyx.lunarus.Lunarus;
 import com.phoenyx.lunarus.utils.SQLConnector;
 
@@ -17,44 +18,51 @@ import net.dv8tion.jda.api.Permission;
 import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
+import net.dv8tion.jda.api.interactions.InteractionContextType;
+import net.dv8tion.jda.api.interactions.commands.OptionType;
+import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 
-public class Kick extends Command{
+public class Kick extends SlashCommand{
 	public Kick() {
 		this.name = "kick";
+		this.help = "Kick a user from the server";
+		this.contexts = new InteractionContextType[] {InteractionContextType.GUILD, InteractionContextType.BOT_DM, InteractionContextType.PRIVATE_CHANNEL};
+		ArrayList<OptionData> options = new ArrayList<OptionData>();
+		options.add(new OptionData(OptionType.USER, "user", "Select the user to kick").setRequired(true));
+		options.add(new OptionData(OptionType.STRING, "reason", "provide the reason of temporary banishment").setRequired(true));
+		this.options = options;
 	}
 	
 	public static String reason = "";
 	private static SQLConnector main = new SQLConnector();
 	private JSONObject config = Lunarus.config;
 	
-	protected void execute(CommandEvent e) {
+	protected void execute(SlashCommandEvent e) {
 		MessageChannel channel = e.getChannel();
-		String args[] = e.getArgs().split(" "), avatar = e.getMember().getUser().getAvatarUrl(), embedChannel = Lunarus.config.getJSONObject("channels").getString("welcome");
-		String id = args[0].replaceAll("<@", "").replaceAll(">", "");
-		Member user = e.getMember(), member = null, errorAuthor = e.getSelfMember();
+		Member member = e.optMember("user");
+		String avatar = e.getMember().getUser().getAvatarUrl();
+	    String embedChannel = Lunarus.config.getJSONObject("channels").getString("welcome");
+		Member user = e.getMember(), errorAuthor = e.getGuild().getSelfMember();
 		Guild guild = e.getGuild();
 		
-		id = id.replaceAll("!", "");
+		reason = e.optString("reason");
 
 		try {
-			member = guild.getMemberById(id);
 			if(!guild.getMembers().contains(member)) {
-				commandError(errorAuthor, channel);
+				commandError(errorAuthor, e);
 				return;
 			}
 		}catch(Exception er) {
-			commandError(errorAuthor, channel);
+			commandError(errorAuthor, e);
 			return;
 		}
 		
-		for(int i = 1; i < args.length; i++) reason += ""+args[i]+" ";
-		
-		if(reason.isEmpty()) {
-			commandError(errorAuthor, channel);
+		if(reason.equals(null)) {
+			commandError(errorAuthor, e);
 			return;
 		}
 		
-		if(!e.getSelfMember().canInteract(member)) {
+		if(!e.getGuild().getSelfMember().canInteract(member)) {
 			channel.sendMessage("I cannot kick members with a role higher than or equal to my own").queue();
 		}else if(!user.hasPermission(Permission.KICK_MEMBERS)) {
 			channel.sendMessage("You do not have the proper permissions to use this command!").queue();
@@ -67,9 +75,9 @@ public class Kick extends Command{
 				s.executeUpdate();
 			}catch(Exception error) {
 				error.printStackTrace();
-				e.getGuild().getMemberById("329448703171756033").getUser().openPrivateChannel().flatMap(c -> c.sendMessage(error.toString())).queue();
+				e.getGuild().getMemberById("720071761403838466").getUser().openPrivateChannel().flatMap(c -> c.sendMessage(error.toString())).queue();
 			}
-			embed(member, user, guild, embedChannel, avatar, reason);
+			embed(member, user, guild, embedChannel, avatar, reason, e);
 			try {
 				TimeUnit.MILLISECONDS.sleep(500);
 			} catch (InterruptedException e1) {
@@ -85,7 +93,7 @@ public class Kick extends Command{
 		return a;
 	}
 
-	public void embed(Member member, Member user, Guild guild, String channel, String avatar, String reason) {
+	public void embed(Member member, Member user, Guild guild, String channel, String avatar, String reason, SlashCommandEvent e) {
 		EmbedBuilder b = new EmbedBuilder();
 		
 		 b.setTitle("Follow the rules next time!");
@@ -108,7 +116,7 @@ public class Kick extends Command{
 		 });
 	}
 	
-	private void commandError(Member author, MessageChannel channel) {
+	private void commandError(Member author, SlashCommandEvent e) {
 		EmbedBuilder b = new EmbedBuilder();
 		
 		b.setTitle("Command Execution Error");
@@ -117,6 +125,6 @@ public class Kick extends Command{
 		b.setDescription("There was an error when running this command");
 		b.addField("Possible Reasons", "•\t***The user you were trying to kick does not exist in this server***\n •\t***There was no user mentioned***\n •\t***A reason for kicking this user was not specified***", false);
 		b.addField("Proper Usage", "`"+config.getString("prefix")+"kick [user] [reason]`", false);
-		channel.sendMessageEmbeds(b.build()).queue();
+		e.replyEmbeds(b.build()).queue();
 	}
 }

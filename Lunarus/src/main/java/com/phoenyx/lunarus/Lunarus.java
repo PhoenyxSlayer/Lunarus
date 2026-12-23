@@ -13,11 +13,14 @@ import com.jagrosh.jdautilities.command.CommandClientBuilder;
 import com.phoenyx.lunarus.commands.Daily;
 import com.phoenyx.lunarus.commands.Help;
 import com.phoenyx.lunarus.commands.Profile;
+import com.phoenyx.lunarus.commands.ServerInfo;
 import com.phoenyx.lunarus.commands.modcommands.Ban;
 import com.phoenyx.lunarus.commands.modcommands.Kick;
 import com.phoenyx.lunarus.commands.modcommands.Purge;
 import com.phoenyx.lunarus.commands.modcommands.RemoveWarn;
 import com.phoenyx.lunarus.commands.modcommands.Warn;
+import com.phoenyx.lunarus.contextmenus.TestMenu;
+import com.phoenyx.lunarus.events.GuildJoin;
 import com.phoenyx.lunarus.events.JoinEvent;
 import com.phoenyx.lunarus.events.LeaveEvent;
 import com.phoenyx.lunarus.events.MessageEvent;
@@ -31,7 +34,7 @@ import net.dv8tion.jda.api.utils.MemberCachePolicy;
 
 public class Lunarus {
 	private static JDA jda;
-	private static File configFile = new File("rsc/config.json");
+	private static File configFile = new File("./config.json");
 	public static JSONObject config = new JSONObject();
 			
 	public static void main(String[] args) throws LoginException{
@@ -46,7 +49,7 @@ public class Lunarus {
 		b.setActivity(Activity.streaming(config.getString("prefix") + "help", "https://www.youtube.com/watch?v=dQw4w9WgXcQ"));
 		b.enableIntents(EnumSet.allOf(GatewayIntent.class));
 		b.setMemberCachePolicy(MemberCachePolicy.ALL);
-		b.addEventListeners(new JoinEvent(), new LeaveEvent(), new MessageEvent());
+		b.addEventListeners(new JoinEvent(), new LeaveEvent(), new MessageEvent(), new GuildJoin());
 		
 		try {
 			jda = b.build();
@@ -59,8 +62,9 @@ public class Lunarus {
 		CommandClientBuilder builder = new CommandClientBuilder();
 		builder.setOwnerId(config.getString("owner"));
 		builder.setPrefix(config.getString("prefix"));
-		builder.addCommands(new Profile(), new Kick(), new Ban(), new Help(), new Purge(), new Warn(), new RemoveWarn(), new Daily());
-		builder.addSlashCommands(new Help(), new Daily(), new Ban(), new Profile(), new Purge());
+		builder.addCommands(new Profile(), new Help(), new Purge(), new Warn(), new RemoveWarn(), new Daily(), new ServerInfo());
+		builder.addSlashCommands(new Help(), new Daily(), new Ban(), new Kick(), new Profile(), new Purge(), new ServerInfo());
+		builder.addContextMenu(new TestMenu());
 		builder.setHelpWord(" ");
 		CommandClient client = builder.build();
 		client.upsertInteractions(jda);

@@ -14,6 +14,7 @@ import com.phoenyx.lunarus.commands.modcommands.RemoveWarn;
 import net.dv8tion.jda.api.EmbedBuilder;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
+import net.dv8tion.jda.api.interactions.InteractionContextType;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 
@@ -23,7 +24,7 @@ public class Help extends SlashCommand{
 		this.name = "help";
 		this.aliases = new String[] {"h", "?"};
 		this.help = "Get help with commands";
-		this.guildOnly = false;
+		this.contexts = new InteractionContextType[] {InteractionContextType.GUILD, InteractionContextType.BOT_DM, InteractionContextType.PRIVATE_CHANNEL};
 		
 		this.options = Collections.singletonList(
 				new OptionData(OptionType.STRING, "category", "Get help with commands in different command categories").setRequired(false)

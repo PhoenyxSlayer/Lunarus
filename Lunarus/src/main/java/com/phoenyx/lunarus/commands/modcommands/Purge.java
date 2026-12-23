@@ -19,6 +19,7 @@ import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Message;
 import net.dv8tion.jda.api.entities.MessageHistory;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
+import net.dv8tion.jda.api.interactions.InteractionContextType;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 
@@ -26,7 +27,7 @@ public class Purge extends SlashCommand{
 	public Purge() {
 		this.name = "clear";
 		this.help = "Clear last number of messages from chat.";
-		this.guildOnly = false;
+		this.contexts = new InteractionContextType[] {InteractionContextType.GUILD, InteractionContextType.BOT_DM, InteractionContextType.PRIVATE_CHANNEL};
 		this.aliases = new String[] {"clean", "purge", "c"};
 		ArrayList<OptionData> options = new ArrayList<OptionData>();
 		options.add(new OptionData(OptionType.INTEGER, "num", "Number of messages to delete").setRequired(true));
@@ -64,6 +65,9 @@ public class Purge extends SlashCommand{
 		Member member = e.getMember();
 		MessageChannel channel = e.getChannel();
 		
+		if(e.getGuild().equals(null)) {
+			clearMessages(num, channel, e);
+		}
 		if(!member.hasPermission(Permission.MESSAGE_MANAGE)) return;
 		
 		clearMessages(num, channel, e);

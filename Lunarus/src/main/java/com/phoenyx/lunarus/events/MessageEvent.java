@@ -3,6 +3,13 @@ package com.phoenyx.lunarus.events;
 import java.util.HashMap;
 import java.util.List;
 
+import org.apache.http.HttpResponse;
+import org.apache.http.client.HttpClient;
+import org.apache.http.client.methods.HttpPost;
+import org.apache.http.entity.StringEntity;
+import org.apache.http.impl.client.HttpClientBuilder;
+import org.apache.http.util.EntityUtils;
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import com.phoenyx.lunarus.Lunarus;
@@ -24,6 +31,7 @@ public class MessageEvent extends ListenerAdapter{
 	public void onMessageReceived(MessageReceivedEvent e) {
 		String message = e.getMessage().getContentRaw(); //prefix = config.getString("prefix");
 		Member member = e.getMember();
+		String prefix = config.getString("prefix");
 		
 		if(!e.getChannelType().isGuild()) return;
 		Guild guild = e.getGuild();
@@ -44,8 +52,7 @@ public class MessageEvent extends ListenerAdapter{
 		
 		if(member == guild.getSelfMember() || e.getAuthor().isBot() || e.getAuthor().isSystem()) return;
 		if(member.getRoles().contains(guild.getRoleById("838621059396665384"))) return;
-		if(message.startsWith(config.getString("prefix"))) return;
-		if(message.startsWith("/")) return;
+		if(message.startsWith(prefix)) return;
 		time = timeout.getMap();
 		if(time.containsKey(member)) timeoutRemoved = timeout.removeTimeout(member, msg, timeoutRemoved);
 		if(time.containsKey(member) && !timeoutRemoved) return;

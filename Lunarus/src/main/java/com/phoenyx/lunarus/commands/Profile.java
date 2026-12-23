@@ -21,6 +21,7 @@ import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
+import net.dv8tion.jda.api.interactions.InteractionContextType;
 import net.dv8tion.jda.api.interactions.commands.OptionType;
 import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 
@@ -32,7 +33,7 @@ public class Profile extends SlashCommand{
 		this.name = "profile";
 		this.aliases = new String[] {"p"};
 		this.help = "Check your server profile";
-		this.guildOnly = false;
+		this.contexts = new InteractionContextType[] {InteractionContextType.GUILD, InteractionContextType.BOT_DM, InteractionContextType.PRIVATE_CHANNEL};
 		this.options = Collections.singletonList(new OptionData(OptionType.USER, "user", "select a user to see their server profile").setRequired(false));
 	}
 
@@ -110,22 +111,23 @@ public class Profile extends SlashCommand{
 			}catch(Exception e) {
 				System.out.println(e);
 			}
-		}
-		try {
-			Connection con = main.getConnection();
-			PreparedStatement s = con.prepareStatement("SELECT * FROM points WHERE userid = '"+userId+"' AND serverid = '"+guildId+"'");
-			ResultSet r = s.executeQuery();
-			
-			if(r.next()) {
-				feathers = r.getInt("points");
+		}else if(user == null) {
+			try {
+				Connection con = main.getConnection();
+				PreparedStatement s = con.prepareStatement("SELECT * FROM points WHERE userid = '"+userId+"' AND serverid = '"+guildId+"'");
+				ResultSet r = s.executeQuery();
 				
-				sendEmbed(member, feathers, event);
-			}else {
-				sendEmbed(member, feathers, event);
-			}
-		}catch(Exception e) {
-			System.out.println(e);
-		}	
+				if(r.next()) {
+					feathers = r.getInt("points");
+					
+					sendEmbed(member, feathers, event);
+				}else {
+					sendEmbed(member, feathers, event);
+				}
+			}catch(Exception e) {
+				System.out.println(e);
+			}	
+		}
 	}
 	
 	public void sendEmbed(MessageChannel channel, Member member, int feathers) {
