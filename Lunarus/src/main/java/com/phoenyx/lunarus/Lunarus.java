@@ -64,7 +64,6 @@ public class Lunarus {
 		builder.setPrefix(config.getString("prefix"));
 		builder.addCommands(new Profile(), new Help(), new Purge(), new Warn(), new RemoveWarn(), new Daily(), new ServerInfo());
 		builder.addSlashCommands(new Help(), new Daily(), new Ban(), new Kick(), new Profile(), new Purge(), new ServerInfo());
-		builder.addContextMenu(new TestMenu());
 		builder.setHelpWord(" ");
 		CommandClient client = builder.build();
 		client.upsertInteractions(jda);
