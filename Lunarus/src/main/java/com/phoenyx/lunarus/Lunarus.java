@@ -19,7 +19,6 @@ import com.phoenyx.lunarus.commands.modcommands.Kick;
 import com.phoenyx.lunarus.commands.modcommands.Purge;
 import com.phoenyx.lunarus.commands.modcommands.RemoveWarn;
 import com.phoenyx.lunarus.commands.modcommands.Warn;
-import com.phoenyx.lunarus.contextmenus.TestMenu;
 import com.phoenyx.lunarus.events.GuildJoin;
 import com.phoenyx.lunarus.events.JoinEvent;
 import com.phoenyx.lunarus.events.LeaveEvent;

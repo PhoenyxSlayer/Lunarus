@@ -72,7 +72,7 @@ public class Warn extends Command{
 	}
 	
 	private void addWarns(Member member, Guild guild) {
-		String sql;
+		PreparedStatement sql;
 		Role warning1 = guild.getRoleById("852365834731126814"), warning2 = guild.getRoleById("852366113576583208"), warning3 = guild.getRoleById("852366186162159616");
 		
 		try {
@@ -83,8 +83,8 @@ public class Warn extends Command{
 			if(!r.next()) {
 				warns = 0;
 				guild.addRoleToMember(member, warning1).queue();
-				sql = "INSERT INTO punishments (user, userid, guild, guildid, warnings, kicks) VALUES ('"+member.getEffectiveName()+"', '"+member.getId()+"', '"+guild.getName()+"', '"+guild.getId()+"', "+1+", "+0+")";
-				s.executeUpdate(sql);
+				sql = con.prepareStatement("INSERT INTO punishments (user, userid, guild, guildid, warnings, kicks) VALUES ('"+member.getEffectiveName()+"', '"+member.getId()+"', '"+guild.getName()+"', '"+guild.getId()+"', "+1+", "+0+")");
+				sql.executeUpdate();
 			}else {
 				warns = r.getInt("warnings");
 				if(warns == 1) {
@@ -92,8 +92,8 @@ public class Warn extends Command{
 				}else {
 					guild.addRoleToMember(member, warning3).queue();
 				}
-				sql = "UPDATE punishments SET warnings = "+(warns+1)+" where userid = '"+member.getId()+"' AND guildid = '"+guild.getId()+"'";
-				s.executeUpdate(sql);
+				sql = con.prepareStatement("UPDATE punishments SET warnings = "+(warns+1)+" where userid = '"+member.getId()+"' AND guildid = '"+guild.getId()+"'");
+				sql.executeUpdate();
 			}
 		}catch(Exception err) {
 			err.printStackTrace();

@@ -11,7 +11,7 @@ public class PointGen {
 	private static SQLConnector main = new SQLConnector();
 	
 	public static void distribute(Member member, Guild guild) {
-		String sql;
+		PreparedStatement sql;
 		int points = 0;
 		double	recieved = 0;
 		recieved = generatePoints();
@@ -22,12 +22,12 @@ public class PointGen {
 			ResultSet r = s.executeQuery();
 			
 			if(!r.next()) {
-				sql = "INSERT INTO points (user, userid, server, serverid, points) VALUES ('"+member.getEffectiveName()+"', '"+member.getId()+"', '"+guild.getName()+"', '"+guild.getId()+"', "+recieved+")";
-				s.executeUpdate(sql);
+				sql = con.prepareStatement("INSERT INTO points (user, userid, server, serverid, points) VALUES ('"+member.getEffectiveName()+"', '"+member.getId()+"', '"+guild.getName()+"', '"+guild.getId()+"', "+recieved+")");
+				sql.executeUpdate();
 			}else {
 				points = r.getInt("points");
-				sql = "UPDATE points SET points = "+(points + recieved)+" where userid = '"+member.getId()+"' AND serverid = '"+guild.getId()+"'";
-				s.executeUpdate(sql);
+				sql = con.prepareStatement("UPDATE points SET points = "+(points + recieved)+" where userid = '"+member.getId()+"' AND serverid = '"+guild.getId()+"'");
+				sql.executeUpdate();
 			}
 			System.out.println(recieved);
 		}catch(Exception err) {
