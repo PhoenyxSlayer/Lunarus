@@ -1,12 +1,8 @@
 package com.phoenyx.lunarus;
 
-import java.io.File;
-import java.io.IOException;
 import java.util.EnumSet;
 
 import javax.security.auth.login.LoginException;
-
-import org.json.JSONObject;
 
 import com.jagrosh.jdautilities.command.CommandClient;
 import com.jagrosh.jdautilities.command.CommandClientBuilder;
@@ -23,7 +19,6 @@ import com.phoenyx.lunarus.events.GuildJoin;
 import com.phoenyx.lunarus.events.JoinEvent;
 import com.phoenyx.lunarus.events.LeaveEvent;
 import com.phoenyx.lunarus.events.MessageEvent;
-import com.phoenyx.lunarus.utils.JSONUtils;
 
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.JDABuilder;
@@ -33,19 +28,13 @@ import net.dv8tion.jda.api.utils.MemberCachePolicy;
 
 public class Lunarus {
 	private static JDA jda;
-	private static File configFile = new File("./config.json");
-	public static JSONObject config = new JSONObject();
+	
+	private static final String token = System.getenv("DISCORD_BOT_TOKEN");
+	private static final String owner = System.getenv("DISCORD_BOT_OWNER");
 			
 	public static void main(String[] args) throws LoginException{
-		try {
-			  config = JSONUtils.readJSON(configFile);
-			} catch (IOException e) {
-			  e.printStackTrace();
-			  System.exit(2);
-			}
-
-		JDABuilder b = JDABuilder.createDefault(config.getString("token"));
-		b.setActivity(Activity.streaming(config.getString("prefix") + "help", "https://www.youtube.com/watch?v=dQw4w9WgXcQ"));
+		JDABuilder b = JDABuilder.createDefault(token);
+		b.setActivity(Activity.streaming("/help", "https://www.youtube.com/watch?v=dQw4w9WgXcQ"));
 		b.enableIntents(EnumSet.allOf(GatewayIntent.class));
 		b.setMemberCachePolicy(MemberCachePolicy.ALL);
 		b.addEventListeners(new JoinEvent(), new LeaveEvent(), new MessageEvent(), new GuildJoin());
@@ -59,8 +48,7 @@ public class Lunarus {
 		}
 		
 		CommandClientBuilder builder = new CommandClientBuilder();
-		builder.setOwnerId(config.getString("owner"));
-		builder.setPrefix(config.getString("prefix"));
+		builder.setOwnerId(owner);
 		builder.addCommands(new Profile(), new Help(), new Purge(), new Warn(), new RemoveWarn(), new Daily(), new ServerInfo());
 		builder.addSlashCommands(new Help(), new Daily(), new Ban(), new Kick(), new Profile(), new Purge(), new ServerInfo());
 		builder.setHelpWord(" ");
