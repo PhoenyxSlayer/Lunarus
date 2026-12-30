@@ -41,7 +41,7 @@ public class Setup extends SlashCommand{
 			ResultSet r = sql.executeQuery();
 			
 			if(!r.next()) {
-				sql = con.prepareStatement("INSERT INTO channels (channel_config, guild, guildid, channel, channelid VALUES (?, ?, ?, ?, ?), (?, ?, ?, ?, ?), (?, ?, ?, ?, ?), (?, ?, ?, ?, ?)");
+				sql = con.prepareStatement("INSERT INTO channels (channel_config, guild, guildid, channel, channelid) VALUES (?, ?, ?, ?, ?), (?, ?, ?, ?, ?), (?, ?, ?, ?, ?), (?, ?, ?, ?, ?)");
 				//row 1
 				sql.setString(1, "welcome channel");
 				sql.setString(2, guild.getName());
@@ -79,6 +79,8 @@ public class Setup extends SlashCommand{
 			}
 		}catch(Exception err) {
 			err.printStackTrace();
+			e.reply("Server setup could not be completed due to a SQL error.").queue();
+			return;
 		}
 		
 		e.reply("Channels have been successfully configured").queue();
