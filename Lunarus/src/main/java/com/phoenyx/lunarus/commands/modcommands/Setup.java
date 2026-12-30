@@ -70,7 +70,7 @@ public class Setup extends SlashCommand{
 				sql.setString(19, logsChannel.getName());
 				sql.setString(20, logsChannel.getId());
 				
-				sql.executeQuery();
+				sql.executeUpdate();
 				
 				r.close();
 				con.close();
