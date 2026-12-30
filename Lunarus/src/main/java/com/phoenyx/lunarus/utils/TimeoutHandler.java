@@ -49,7 +49,7 @@ public class TimeoutHandler {
 		if(time == 24 && !msg.getTimeCreated().isAfter(dailyTimeout.get(member).getTimeCreated().plusHours(24))) {
 			timeoutRemoved = false;
 		}else if(time == 24 && msg.getTimeCreated().isAfter(dailyTimeout.get(member).getTimeCreated().plusHours(24))) {
-			timeout.remove(member);
+			dailyTimeout.remove(member);
 			timeoutRemoved = true;
 		}
 		

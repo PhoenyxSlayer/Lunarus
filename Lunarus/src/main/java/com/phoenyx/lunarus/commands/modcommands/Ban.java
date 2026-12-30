@@ -88,29 +88,6 @@ public class Ban extends SlashCommand{
 		return a;
 	}
 	
-	public void embed(Member member, Member user, Guild guild, String channel, String avatar, String reason) {
-		EmbedBuilder b = new EmbedBuilder();
-		
-		 b.setTitle("You won't be missed...");
-		 b.setAuthor(member.getEffectiveName(), avatar, avatar);
-		 b.setThumbnail(member.getUser().getAvatarUrl());
-		 b.setColor(Color.decode(config.getString("embed")));
-		 b.setDescription(""+member.getEffectiveName()+" has been banned");
-		 b.addField("banned By", user.getEffectiveName(), true);
-		 b.addField("Reason", reason, true);
-		 guild.getTextChannelById(channel).sendMessageEmbeds(b.build()).queue(r -> {
-			 EmbedBuilder n = new EmbedBuilder();
-			 n.setTitle("Banned");
-			 n.setAuthor(member.getEffectiveName(), avatar, avatar);
-			 n.setColor(Color.decode(config.getString("embed")));
-			 n.setDescription("You were banned from "+guild.getName()+"");
-			 n.addField("banned By", user.getEffectiveName(), true);
-			 n.addField("Reason", reason, true);
-			 guild.getTextChannelById(config.getJSONObject("channels").getString("logs")).sendMessageEmbeds(b.build()).queue();
-			 guild.getMemberById(member.getId()).getUser().openPrivateChannel().flatMap(c -> c.sendMessageEmbeds(n.build())).queue();
-		 });
-	}
-	
 	public void embed(Member member, Member user, Guild guild, String channel, String avatar, String reason, SlashCommandEvent e) {
 		EmbedBuilder b = new EmbedBuilder();
 		

@@ -4,11 +4,12 @@ import java.awt.Color;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.Collections;
 
 import org.json.JSONObject;
 
-import com.jagrosh.jdautilities.command.Command;
-import com.jagrosh.jdautilities.command.CommandEvent;
+import com.jagrosh.jdautilities.command.SlashCommand;
+import com.jagrosh.jdautilities.command.SlashCommandEvent;
 import com.phoenyx.lunarus.Lunarus;
 import com.phoenyx.lunarus.utils.SQLConnector;
 
@@ -18,28 +19,29 @@ import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
+import net.dv8tion.jda.api.interactions.InteractionContextType;
+import net.dv8tion.jda.api.interactions.commands.OptionType;
+import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 
-public class RemoveWarn extends Command{
+public class RemoveWarn extends SlashCommand{
 	public RemoveWarn() {
 		this.name = "removewarn";
-		this.aliases = new String[] {"remwarn", "rw"};
+		this.help = "Remove a warning from a user.";
+		this.contexts = new InteractionContextType[] {InteractionContextType.GUILD};
+		this.options = Collections.singletonList(new OptionData(OptionType.USER, "user", "The user you want to remove a warning from").setRequired(true));
 	}
 	
 	private JSONObject config = Lunarus.config;
 	private static SQLConnector main = new SQLConnector();
 	private int warns = 0;
 	
-	public void execute(CommandEvent e) {
+	public void execute(SlashCommandEvent e) {
 		MessageChannel channel = e.getTextChannel();
+		Member member = e.optMember("user");
 		Guild guild = e.getGuild();
-		String args[] = e.getArgs().split(" ");
-		String id = args[0].replaceAll("<@", "").replaceAll(">", "");
-		Member user = e.getMember(), member = null, errorAuthor = e.getSelfMember();
-		
-		id = id.replaceAll("!", "");
+		Member user = e.getMember(), errorAuthor = e.getGuild().getSelfMember();
 		
 		try {
-			member = e.getGuild().getMemberById(id);
 			if(!guild.getMembers().contains(member)) {
 				commandError(errorAuthor, channel);
 				return;
@@ -53,14 +55,9 @@ public class RemoveWarn extends Command{
 			channel.sendMessage("You do not have permission to use this command").queue();
 			return; 
 		}
-		if(args[0].isEmpty()) {
-			channel.sendMessage("You must mention a user or provide a user's Id to use this command").queue();
-			return;
-		}
 		
 		removeWarns(member, guild);
 		embed(user, member, channel, guild);
-		e.getMessage().delete().queue();
 	}
 	
 	public void removeWarns(Member member, Guild guild) {

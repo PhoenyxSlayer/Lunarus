@@ -4,11 +4,12 @@ import java.awt.Color;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.ArrayList;
 
 import org.json.JSONObject;
 
-import com.jagrosh.jdautilities.command.Command;
-import com.jagrosh.jdautilities.command.CommandEvent;
+import com.jagrosh.jdautilities.command.SlashCommand;
+import com.jagrosh.jdautilities.command.SlashCommandEvent;
 import com.phoenyx.lunarus.Lunarus;
 import com.phoenyx.lunarus.utils.SQLConnector;
 
@@ -18,40 +19,39 @@ import net.dv8tion.jda.api.entities.Guild;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.entities.channel.middleman.MessageChannel;
+import net.dv8tion.jda.api.interactions.InteractionContextType;
+import net.dv8tion.jda.api.interactions.commands.OptionType;
+import net.dv8tion.jda.api.interactions.commands.build.OptionData;
 
-public class Warn extends Command{
+public class Warn extends SlashCommand{
 	public Warn() {
 		this.name = "warn";
+		this.help = "Warn a user that has committed a rule violation.";
+		this.contexts = new InteractionContextType[] {InteractionContextType.GUILD};
+		ArrayList<OptionData> options = new ArrayList<OptionData>();
+		options.add(new OptionData(OptionType.USER, "user", "The user you want to give a warning").setRequired(true));
+		options.add(new OptionData(OptionType.STRING, "reason", "The reason for the warning").setRequired(true));
+		this.options = options;
 	}
 	
 	private static SQLConnector main = new SQLConnector();
 	JSONObject config = Lunarus.config;
 	private int warns = 0;
 	
-	public void execute(CommandEvent e) {
+	public void execute(SlashCommandEvent e) {
+		Member member = e.optMember("user");
 		MessageChannel channel = e.getChannel();
+		String reason = e.optString("reason");
 		Guild guild = e.getGuild();
-		String args[] = e.getArgs().split(" ");
-		String id = args[0].replaceAll("<@", "").replaceAll(">", ""), reason = "";
-		Member user = e.getMember(), member = null, errorAuthor = e.getSelfMember();
-		
-		id = id.replaceAll("!", "");
+		Member user = e.getMember(), errorAuthor = e.getGuild().getSelfMember();
 		
 		try {
-			member = e.getGuild().getMemberById(id);
 			if(!guild.getMembers().contains(member)) {
 				commandError(errorAuthor, channel);
 				return;
 			}
+			
 		}catch(Exception er) {
-			commandError(errorAuthor, channel);
-			return;
-		}
-		
-
-		for(int i = 1; i < args.length; i++) reason += ""+args[i]+" ";
-		
-		if(reason.isEmpty()) {
 			commandError(errorAuthor, channel);
 			return;
 		}
@@ -67,8 +67,7 @@ public class Warn extends Command{
 		}
 		
 		addWarns(member, guild);
-		warnEmbed(user, member, reason, channel, guild);
-		e.getMessage().delete().queue();
+		warnEmbed(user, member, reason, channel, guild, e);
 	}
 	
 	private void addWarns(Member member, Guild guild) {
@@ -100,7 +99,7 @@ public class Warn extends Command{
 		}
 	}
 	
-	private void warnEmbed(Member user, Member member, String reason, MessageChannel channel, Guild guild) {
+	private void warnEmbed(Member user, Member member, String reason, MessageChannel channel, Guild guild, SlashCommandEvent e) {
 		EmbedBuilder b = new EmbedBuilder();
 		String imageUrl = member.getUser().getAvatarUrl();
 		warns++;
@@ -112,8 +111,10 @@ public class Warn extends Command{
 		b.addField("Warned by", user.getEffectiveName(), true);
 		b.addField("Reason", reason, true);
 		b.addField("Warning #", ""+warns+"", false);
+		e.reply("User " +member+ " has been warned").setEphemeral(true).queue();
 		guild.getTextChannelById(config.getJSONObject("channels").getString("logs")).sendMessageEmbeds(b.build()).queue();
 		channel.sendMessageEmbeds(b.build()).queue();
+		
 	}
 	
 	private void commandError(Member author, MessageChannel channel) {
@@ -124,7 +125,7 @@ public class Warn extends Command{
 		b.setColor(Color.RED);
 		b.setDescription("There was an error when running this command");
 		b.addField("Possible Reasons", "•\t***The user you were trying to warn does not exist in this server***\n •\t***There was no user mentioned***\n •\t***A reason for this warning was not specified***", false);
-		b.addField("Proper Usage", "`"+config.getString("prefix")+"warn [user] [reason]`", false);
+		b.addField("Proper Usage", "`/warn [user] [reason]`", false);
 		channel.sendMessageEmbeds(b.build()).queue();
 	}
 }

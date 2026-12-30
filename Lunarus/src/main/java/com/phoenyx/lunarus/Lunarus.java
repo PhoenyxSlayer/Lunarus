@@ -64,8 +64,7 @@ public class Lunarus {
 		
 		CommandClientBuilder builder = new CommandClientBuilder();
 		builder.setOwnerId(owner);
-		builder.addCommands(new Profile(), new Help(), new Purge(), new Warn(), new RemoveWarn(), new Daily(), new ServerInfo());
-		builder.addSlashCommands(new Help(), new Daily(), new Ban(), new Kick(), new Profile(), new Purge(), new ServerInfo());
+		builder.addSlashCommands(new Help(), new Daily(), new Ban(), new Kick(), new Profile(), new Purge(), new ServerInfo(), new Warn(), new RemoveWarn());
 		builder.setHelpWord(" ");
 		CommandClient client = builder.build();
 		client.upsertInteractions(jda);
