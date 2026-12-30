@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.EnumSet;
 
 import org.json.JSONObject;
 
@@ -11,6 +12,7 @@ import com.phoenyx.lunarus.Lunarus;
 import com.phoenyx.lunarus.utils.SQLConnector;
 
 import net.dv8tion.jda.api.EmbedBuilder;
+import net.dv8tion.jda.api.Permission;
 import net.dv8tion.jda.api.entities.Member;
 import net.dv8tion.jda.api.entities.Role;
 import net.dv8tion.jda.api.events.guild.member.GuildMemberJoinEvent;
@@ -19,6 +21,7 @@ import net.dv8tion.jda.api.hooks.ListenerAdapter;
 public class JoinEvent extends ListenerAdapter{
 	private JSONObject config = Lunarus.config;
 	private SQLConnector main = new SQLConnector();
+	private String welcomeChannel = "", rulesChannel = "", rolesChannel = "";
 	
 	@Override
 	public void onGuildMemberJoin(GuildMemberJoinEvent e) {
@@ -30,39 +33,59 @@ public class JoinEvent extends ListenerAdapter{
 		Member m = e.getMember();
 		Role role = e.getGuild().getRoleById("848442271128092702");
 		
+		setChannels(e);
+		
+		b.setTitle("Welcome to "+server+"");
+		b.setAuthor(member, imageUrl, imageUrl);
+		b.setThumbnail(avatar);
+		b.setColor(Color.decode(config.getString("embed")));
+		b.setDescription("Make yourself at home! I hope you'll enjoy your stay and behave!");
+		b.addField("Who Joined? ", e.getUser().getAsMention(), true);
+		b.addField("Member #", ""+memberCount+"", true);
+		b.addField("What to do now?", "**1.** Read the <#"+rulesChannel+">\n**2.** Pick your roles in the <#"+rolesChannel+"> (optional)\n**3.** Make friends, have fun, be nice!", false);
+		e.getGuild().getTextChannelById(welcomeChannel).sendMessageEmbeds(b.build()).queue();
+		
+		if(role == null) return;
+		e.getGuild().addRoleToMember(m, role).queue();
+	}
+	
+	private void setChannels(GuildMemberJoinEvent e) {
+		welcomeChannel = "";
+		rulesChannel = "";
+		rolesChannel = "";
+		
 		try {
 			Connection con = main.getConnection();
-			PreparedStatement s = con.prepareStatement("SELECT * FROM channels WHERE guildid = '"+e.getGuild().getId()+"'");
+			PreparedStatement s = con.prepareStatement("SELECT channel_config, channelid FROM channels WHERE guildid = ? AND channel_config IN ('welcome channel', 'rules channel', 'roles channel')");
+			s.setString(1, e.getGuild().getId());
 			ResultSet r = s.executeQuery();
 			
-			if(!r.next()) {
+			while(r.next()) {
+				String configType = r.getString("channel_config");
+				String id = r.getString("channelid");
 				
-				b.setTitle("Welcome to "+server+"");
-				b.setAuthor(member, imageUrl, imageUrl);
-				b.setThumbnail(avatar);
-				b.setColor(Color.decode(config.getString("embed")));
-				b.setDescription("Make yourself at home! I hope you'll enjoy your stay and behave!");
-				b.addField("Who Joined? ", e.getUser().getAsMention(), true);
-				b.addField("Member #", ""+memberCount+"", true);
-				b.addField("What to do now?", "**1.** Read the <#"+e.getGuild().getTextChannelsByName("rules", false).get(0).getId()+">\n**2.** Pick your roles in the <#"+e.getGuild().getTextChannelsByName("roles", false).get(0).getId()+"> (optional)\n**3.** Make friends, have fun, be nice!", false);
-				e.getGuild().getTextChannelsByName("welcome", false).get(0).sendMessageEmbeds(b.build()).queue();
-				
-				if(role == null) return;
-				e.getGuild().addRoleToMember(m, role).queue();
-			}else {				
-				b.setTitle("Welcome to "+server+"");
-				b.setAuthor(member, imageUrl, imageUrl);
-				b.setThumbnail(avatar);
-				b.setColor(Color.decode(config.getString("embed")));
-				b.setDescription("Make yourself at home! I hope you'll enjoy your stay and behave!");
-				b.addField("Who Joined? ", e.getUser().getAsMention(), true);
-				b.addField("Member #", ""+memberCount+"", true);
-				b.addField("What to do now?", "**1.** Read the <#"+e.getGuild().getTextChannelsByName("rules", false).get(0).getId()+">\n**2.** Pick your roles in the <#"+e.getGuild().getTextChannelsByName("roles", false).get(0).getId()+"> (optional)\n**3.** Make friends, have fun, be nice!", false);
-				e.getGuild().getTextChannelsByName("welcome", false).get(0).sendMessageEmbeds(b.build()).queue();
-				
-				if(role == null) return;
-				e.getGuild().addRoleToMember(m, role).queue();
+				switch(configType) {
+					case "welcome channel":
+						welcomeChannel = id;
+						break;
+					case "rules channel":
+						rulesChannel = id;
+						break;
+					case "roles channel":
+						rolesChannel = id;
+						break;
+				}
 			}
+			
+			if(welcomeChannel.isEmpty()) {
+				if(e.getGuild().getTextChannelsByName("lunarus-setup", false).size() == 0) {
+					EnumSet<Permission> permissions = EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_SEND);
+					e.getGuild().createTextChannel("lunarus-setup").addPermissionOverride(e.getGuild().getPublicRole(), null, permissions).complete();
+				}
+				e.getGuild().getTextChannelsByName("lunarus-setup", false).get(0).sendMessage("Unable to welcome new member due to setup not being completed");
+			}
+			r.close();
+			con.close();
 		}catch(Exception err) {
 			err.printStackTrace();
 		}
