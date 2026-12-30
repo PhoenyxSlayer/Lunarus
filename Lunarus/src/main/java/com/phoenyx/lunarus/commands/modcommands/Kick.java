@@ -3,6 +3,7 @@ package com.phoenyx.lunarus.commands.modcommands;
 import java.awt.Color;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.concurrent.TimeUnit;
 
@@ -73,6 +74,7 @@ public class Kick extends SlashCommand{
 				Connection con = main.getConnection();
 				PreparedStatement s = con.prepareStatement("UPDATE punishments SET warnings = "+(0)+", kicks = "+(1)+" where userid = '"+member.getId()+"' AND guildid = '"+guild.getId()+"'");
 				s.executeUpdate();
+				con.close();
 			}catch(Exception error) {
 				error.printStackTrace();
 				e.getGuild().getMemberById("720071761403838466").getUser().openPrivateChannel().flatMap(c -> c.sendMessage(error.toString())).queue();
@@ -92,8 +94,37 @@ public class Kick extends SlashCommand{
 		a = reason;
 		return a;
 	}
+	
+	private String getLogsChannel(SlashCommandEvent e) {
+		String channelId = "";
+		
+		try {
+			Connection con = main.getConnection();
+			PreparedStatement sql = con.prepareStatement("SELECT channelid from channels where channel_config = 'logs channel' AND guildid = ?");
+			sql.setString(1, e.getGuild().getId());
+			
+			ResultSet r = sql.executeQuery();
+			
+			if(!r.next()) {
+				e.reply("Member has been kick, but I cannot send embed to the logs channel because it has not been configured. Please use /setup or use the dashboard (https://lunarus.phoenyx.top) to configure me to your server.").queue();
+				r.close();
+				con.close();
+				return null;
+			}else {
+				channelId = r.getString(1);
+				r.close();
+				con.close();
+			}
+		}catch(Exception er) {
+			er.printStackTrace();
+			e.reply("Member has been kick, but I cannot send embed to logs channel due to an error with the Database server").queue();
+			return null;
+		}
+		return channelId;
+	}
 
 	public void embed(Member member, Member user, Guild guild, String channel, String avatar, String reason, SlashCommandEvent e) {
+		String logsChannel = getLogsChannel(e);
 		EmbedBuilder b = new EmbedBuilder();
 		
 		 b.setTitle("Follow the rules next time!");
@@ -111,8 +142,10 @@ public class Kick extends SlashCommand{
 			 n.setDescription("You were kicked from "+guild.getName()+"");
 			 n.addField("Kicked By", user.getEffectiveName(), true);
 			 n.addField("Reason", reason, true);
-			 guild.getTextChannelById(config.getJSONObject("channels").getString("logs")).sendMessageEmbeds(b.build()).queue();
 			 guild.getMemberById(member.getId()).getUser().openPrivateChannel().flatMap(c -> c.sendMessageEmbeds(n.build())).queue();
+			 if(logsChannel == null || logsChannel.isEmpty()) return;
+			 guild.getTextChannelById(logsChannel).sendMessageEmbeds(b.build()).queue();
+			 e.reply("Member has been kicked.").queue();
 		 });
 	}
 	
