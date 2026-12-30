@@ -18,6 +18,7 @@ import com.phoenyx.lunarus.commands.modcommands.Ban;
 import com.phoenyx.lunarus.commands.modcommands.Kick;
 import com.phoenyx.lunarus.commands.modcommands.Purge;
 import com.phoenyx.lunarus.commands.modcommands.RemoveWarn;
+import com.phoenyx.lunarus.commands.modcommands.Setup;
 import com.phoenyx.lunarus.commands.modcommands.Warn;
 import com.phoenyx.lunarus.events.GuildJoin;
 import com.phoenyx.lunarus.events.JoinEvent;
@@ -64,7 +65,7 @@ public class Lunarus {
 		
 		CommandClientBuilder builder = new CommandClientBuilder();
 		builder.setOwnerId(owner);
-		builder.addSlashCommands(new Help(), new Daily(), new Ban(), new Kick(), new Profile(), new Purge(), new ServerInfo(), new Warn(), new RemoveWarn());
+		builder.addSlashCommands(new Help(), new Setup(), new Daily(), new Ban(), new Kick(), new Profile(), new Purge(), new ServerInfo(), new Warn(), new RemoveWarn());
 		builder.setHelpWord(" ");
 		CommandClient client = builder.build();
 		client.upsertInteractions(jda);

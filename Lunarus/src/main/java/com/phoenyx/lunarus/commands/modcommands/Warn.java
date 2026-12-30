@@ -94,6 +94,8 @@ public class Warn extends SlashCommand{
 				sql = con.prepareStatement("UPDATE punishments SET warnings = "+(warns+1)+" where userid = '"+member.getId()+"' AND guildid = '"+guild.getId()+"'");
 				sql.executeUpdate();
 			}
+			r.close();
+			con.close();
 		}catch(Exception err) {
 			err.printStackTrace();
 		}

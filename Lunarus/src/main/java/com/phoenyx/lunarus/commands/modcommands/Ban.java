@@ -68,6 +68,7 @@ public class Ban extends SlashCommand{
 				Connection con = main.getConnection();
 				PreparedStatement s = con.prepareStatement("DELETE FROM punishments where userid = '"+member.getId()+"' AND guildid = '"+guild.getId()+"'");
 				s.execute();
+				con.close();
 			}catch(Exception error) {
 				error.printStackTrace();
 				e.getGuild().getMemberById("720071761403838466").getUser().openPrivateChannel().flatMap(c -> c.sendMessage(error.toString())).queue();
