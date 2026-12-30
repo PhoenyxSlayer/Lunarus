@@ -2,23 +2,18 @@ package com.phoenyx.lunarus.utils;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.util.Optional;
 import java.util.Properties;
 
-import org.json.JSONObject;
-
-import com.phoenyx.lunarus.Lunarus;
-
 public class SQLConnector {
-	private JSONObject config = Lunarus.config;
+	private final String address = "localhost";
+	private final String port = Optional.ofNullable(System.getenv("SQL_PORT")).orElse("5432");
+	private final String database = System.getenv("SQL_DATABASE");
+	private final String user = Optional.ofNullable(System.getenv("SQL_USER")).orElse("lunarus");
+	private final String password = System.getenv("SQL_USER_PASSWORD");
 	
 	public Connection getConnection() throws Exception{
-		try {
-			String address = config.getJSONObject("SQL").getString("address");
-			String database = config.getJSONObject("SQL").getString("database");
-			String port = config.getJSONObject("SQL").getString("port");
-			String user = config.getJSONObject("SQL").getString("username");
-			String password = config.getJSONObject("SQL").getString("password");
-			
+		try {			
 			String driver = "org.postgresql.Driver";
 			String url = "jdbc:postgresql://" + address + ":" + port + "/" + database +"?user=" + user;
 			Class.forName(driver);
