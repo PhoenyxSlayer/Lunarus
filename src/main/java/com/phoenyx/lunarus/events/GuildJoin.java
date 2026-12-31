@@ -14,7 +14,6 @@ import net.dv8tion.jda.api.events.guild.GuildJoinEvent;
 import net.dv8tion.jda.api.hooks.ListenerAdapter;
 
 public class GuildJoin extends ListenerAdapter{
-	private SQLConnector main = new SQLConnector();
 	
 	public void onGuildJoin(GuildJoinEvent e) {
 		Guild guild = e.getGuild();
@@ -30,66 +29,6 @@ public class GuildJoin extends ListenerAdapter{
 		
 		guild.createTextChannel("lunarus-setup").addPermissionOverride(guild.getPublicRole(), null, permissions).complete();
 		
-		if(!welcomeChannel.isEmpty()) {
-			String welcome = welcomeChannel.get(0).getName();
-			String welcomeID = welcomeChannel.get(0).getId();
-			
-			try {
-				Connection con = main.getConnection();
-				PreparedStatement s = con.prepareStatement("INSERT INTO channels (guild, guildid, channel, channelid) VALUES ('"+guildName+"', '"+guildID+"', '"+welcome+"', '"+welcomeID+"')");
-				s.executeUpdate();
-			}catch(Exception err) {
-				err.printStackTrace();
-			}
-		}else {
-			guild.getTextChannelsByName("lunarus-setup", false).get(0).sendMessage("could not find a welcome channel, please set a welcome channel with the ``/setup command``").queue();
-		}
-		
-		if(!rulesChannel.isEmpty()) {
-			String rules = rulesChannel.get(0).getName();
-			String rulesID = rulesChannel.get(0).getId();
-			
-			try {
-				Connection con = main.getConnection();
-				PreparedStatement s = con.prepareStatement("INSERT INTO channels (guild, guildid, channel, channelid) VALUES ('"+guildName+"', '"+guildID+"', '"+rules+"', '"+rulesID+"')");
-				s.executeUpdate();
-			}catch(Exception err) {
-				err.printStackTrace();
-			}
-		}else {
-			guild.getTextChannelsByName("lunarus-setup", false).get(0).sendMessage("could not find a rules channel, please set a rules channel with the ``/setup command``").queue();
-		}
-		
-		if(!rolesChannel.isEmpty()) {
-			String roles = rolesChannel.get(0).getName();
-			String rolesID = rolesChannel.get(0).getId();
-			
-			try {
-				Connection con = main.getConnection();
-				PreparedStatement s = con.prepareStatement("INSERT INTO channels (guild, guildid, channel, channelid) VALUES ('"+guildName+"', '"+guildID+"', '"+roles+"', '"+rolesID+"')");
-				s.executeUpdate();
-			}catch(Exception err) {
-				err.printStackTrace();
-			}
-		}else {
-			guild.getTextChannelsByName("lunarus-setup", false).get(0).sendMessage("could not find a roles channel, please set a roles channel with the ``/setup command``").queue();
-		}
-		
-		if(!logsChannel.isEmpty()) {
-			String logs = logsChannel.get(0).getName();
-			String logsID = logsChannel.get(0).getId();
-			
-			try {
-				Connection con = main.getConnection();
-				PreparedStatement s = con.prepareStatement("INSERT INTO channels (guild, guildid, channel, channelid) VALUES ('"+guildName+"', '"+guildID+"', '"+logs+"', '"+logsID+"')");
-				s.executeUpdate();
-			}catch(Exception err) {
-				err.printStackTrace();
-			}
-		}else {
-			guild.getTextChannelsByName("lunarus-setup", false).get(0).sendMessage("could not find a logs channel, please set a logs channel with the ``/setup command``").queue();
-		}
-		
-		guild.getTextChannelsByName("lunarus-setup", false).get(0).sendMessage("Essential guild channels logged, if you would like to change them please use the ``/setup`` commsnd").queue();
+		guild.getTextChannelsByName("lunarus-setup", false).get(0).sendMessage("Hi, thank you for adding me to your server! please use the ``/setup`` command to setup the essential channels for logging events before using moderation commands or inviting new people. The essential channels include the:\n``welcome channel``\n``rules channel``\n``roles channel``\n``logs channel``").queue();
 	}
 }
