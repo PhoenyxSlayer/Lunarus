@@ -73,7 +73,7 @@ public class Kick extends SlashCommand{
 			setChannels(e);
 			try {
 				Connection con = main.getConnection();
-				PreparedStatement s = con.prepareStatement("UPDATE punishments SET warnings = "+(0)+", kicks = "+(1)+" where userid = '"+member.getId()+"' AND guildid = '"+guild.getId()+"'");
+				PreparedStatement s = con.prepareStatement("UPDATE punishments SET warnings = "+(0)+", kicks = "+(1)+" where user_id = '"+member.getId()+"' AND guild_id = '"+guild.getId()+"'");
 				s.executeUpdate();
 				con.close();
 			}catch(Exception error) {
@@ -102,7 +102,7 @@ public class Kick extends SlashCommand{
 		
 		try {
 			Connection con = main.getConnection();
-			PreparedStatement sql = con.prepareStatement("SELECT purpose, channelid FROM channels WHERE guildid = ? AND channel_config IN ('logs channel','welcome channel')");
+			PreparedStatement sql = con.prepareStatement("SELECT purpose, channel_id FROM channels WHERE guild_id = ? AND purpose IN ('logs','welcome')");
 			sql.setString(1, e.getGuild().getId());
 			
 			ResultSet r = sql.executeQuery();
