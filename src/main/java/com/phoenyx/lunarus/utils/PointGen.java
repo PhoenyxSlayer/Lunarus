@@ -18,15 +18,15 @@ public class PointGen {
 		
 		try {
 			Connection con = main.getConnection();
-			PreparedStatement s = con.prepareStatement("SELECT * FROM points WHERE userid = '"+member.getId()+"' AND serverid = '"+guild.getId()+"'");
+			PreparedStatement s = con.prepareStatement("SELECT * FROM points WHERE user_id = '"+member.getId()+"' AND guild_id = '"+guild.getId()+"'");
 			ResultSet r = s.executeQuery();
 			
 			if(!r.next()) {
-				sql = con.prepareStatement("INSERT INTO points (user, userid, server, serverid, points) VALUES ('"+member.getEffectiveName()+"', '"+member.getId()+"', '"+guild.getName()+"', '"+guild.getId()+"', "+recieved+")");
+				sql = con.prepareStatement("INSERT INTO points (user, user_id, guild, guild_id, points) VALUES ('"+member.getEffectiveName()+"', '"+member.getId()+"', '"+guild.getName()+"', '"+guild.getId()+"', "+recieved+")");
 				sql.executeUpdate();
 			}else {
 				points = r.getInt("points");
-				sql = con.prepareStatement("UPDATE points SET points = "+(points + recieved)+" where userid = '"+member.getId()+"' AND serverid = '"+guild.getId()+"'");
+				sql = con.prepareStatement("UPDATE points SET points = "+(points + recieved)+" where user_id = '"+member.getId()+"' AND guild_id = '"+guild.getId()+"'");
 				sql.executeUpdate();
 			}
 			System.out.println(recieved);

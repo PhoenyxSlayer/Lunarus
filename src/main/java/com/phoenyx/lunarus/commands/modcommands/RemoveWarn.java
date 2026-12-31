@@ -66,7 +66,7 @@ public class RemoveWarn extends SlashCommand{
 		
 		try {
 			Connection con = main.getConnection();
-			PreparedStatement s = con.prepareStatement("SELECT * FROM punishments Where userid = '"+member.getId()+"' AND guildid = '"+guild.getId()+"'");
+			PreparedStatement s = con.prepareStatement("SELECT * FROM punishments Where user_id = '"+member.getId()+"' AND guild_id = '"+guild.getId()+"'");
 			ResultSet r = s.executeQuery();
 			if(!r.next()) {
 				return;
@@ -80,7 +80,7 @@ public class RemoveWarn extends SlashCommand{
 					guild.removeRoleFromMember(member, warning1).queue();
 				}
 			}
-				sql = "UPDATE punishments SET warnings = "+(warns-1)+" where userid = '"+member.getId()+"' AND guildid = '"+guild.getId()+"'";
+				sql = "UPDATE punishments SET warnings = "+(warns-1)+" where user_id = '"+member.getId()+"' AND guild_id = '"+guild.getId()+"'";
 				s.executeUpdate(sql);
 		}catch(Exception err) {
 			err.printStackTrace();

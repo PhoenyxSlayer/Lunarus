@@ -76,13 +76,13 @@ public class Warn extends SlashCommand{
 		
 		try {
 			Connection con = main.getConnection();
-			PreparedStatement s = con.prepareStatement("SELECT * FROM punishments Where userid = '"+member.getId()+"' AND guildid = '"+guild.getId()+"'");
+			PreparedStatement s = con.prepareStatement("SELECT * FROM punishments Where user_id = '"+member.getId()+"' AND guild_id = '"+guild.getId()+"'");
 			ResultSet r = s.executeQuery();
 			
 			if(!r.next()) {
 				warns = 0;
 				guild.addRoleToMember(member, warning1).queue();
-				sql = con.prepareStatement("INSERT INTO punishments (user, userid, guild, guildid, warnings, kicks) VALUES ('"+member.getEffectiveName()+"', '"+member.getId()+"', '"+guild.getName()+"', '"+guild.getId()+"', "+1+", "+0+")");
+				sql = con.prepareStatement("INSERT INTO punishments (user, user_id, guild, guild_id, warnings, kicks) VALUES ('"+member.getEffectiveName()+"', '"+member.getId()+"', '"+guild.getName()+"', '"+guild.getId()+"', "+1+", "+0+")");
 				sql.executeUpdate();
 			}else {
 				warns = r.getInt("warnings");
@@ -91,7 +91,7 @@ public class Warn extends SlashCommand{
 				}else {
 					guild.addRoleToMember(member, warning3).queue();
 				}
-				sql = con.prepareStatement("UPDATE punishments SET warnings = "+(warns+1)+" where userid = '"+member.getId()+"' AND guildid = '"+guild.getId()+"'");
+				sql = con.prepareStatement("UPDATE punishments SET warnings = "+(warns+1)+" where user_id = '"+member.getId()+"' AND guild_id = '"+guild.getId()+"'");
 				sql.executeUpdate();
 			}
 			r.close();

@@ -44,7 +44,7 @@ public class Profile extends SlashCommand{
 		if(user != null) {
 			try {
 				Connection con = main.getConnection();
-				PreparedStatement s = con.prepareStatement("SELECT * FROM points WHERE userid = '"+user.getId()+"' AND serverid = '"+guildId+"'");
+				PreparedStatement s = con.prepareStatement("SELECT * FROM points WHERE user_id = '"+user.getId()+"' AND guild_id = '"+guildId+"'");
 				ResultSet r = s.executeQuery();
 				
 				if(r.next()) {
@@ -60,7 +60,7 @@ public class Profile extends SlashCommand{
 		}else if(user == null) {
 			try {
 				Connection con = main.getConnection();
-				PreparedStatement s = con.prepareStatement("SELECT * FROM points WHERE userid = '"+userId+"' AND serverid = '"+guildId+"'");
+				PreparedStatement s = con.prepareStatement("SELECT * FROM points WHERE user_id = '"+userId+"' AND guild_id = '"+guildId+"'");
 				ResultSet r = s.executeQuery();
 				
 				if(r.next()) {
