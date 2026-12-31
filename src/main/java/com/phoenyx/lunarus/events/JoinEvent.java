@@ -56,22 +56,22 @@ public class JoinEvent extends ListenerAdapter{
 		
 		try {
 			Connection con = main.getConnection();
-			PreparedStatement s = con.prepareStatement("SELECT channel_config, channelid FROM channels WHERE guildid = ? AND channel_config IN ('welcome channel', 'rules channel', 'roles channel')");
+			PreparedStatement s = con.prepareStatement("SELECT purpose, channelid FROM channels WHERE guildid = ? AND channel_config IN ('welcome channel', 'rules channel', 'roles channel')");
 			s.setString(1, e.getGuild().getId());
 			ResultSet r = s.executeQuery();
 			
 			while(r.next()) {
-				String configType = r.getString("channel_config");
-				String id = r.getString("channelid");
+				String configType = r.getString("purpose");
+				String id = r.getString("channel_id");
 				
 				switch(configType) {
-					case "welcome channel":
+					case "welcome":
 						welcomeChannel = id;
 						break;
-					case "rules channel":
+					case "rules":
 						rulesChannel = id;
 						break;
-					case "roles channel":
+					case "roles":
 						rolesChannel = id;
 						break;
 				}

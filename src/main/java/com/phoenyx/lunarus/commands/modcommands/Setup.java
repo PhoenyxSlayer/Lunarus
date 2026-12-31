@@ -41,30 +41,30 @@ public class Setup extends SlashCommand{
 			ResultSet r = sql.executeQuery();
 			
 			if(!r.next()) {
-				sql = con.prepareStatement("INSERT INTO channels (channel_config, guild, guildid, channel, channelid) VALUES (?, ?, ?, ?, ?), (?, ?, ?, ?, ?), (?, ?, ?, ?, ?), (?, ?, ?, ?, ?)");
+				sql = con.prepareStatement("INSERT INTO channels (purpose, guild, guildid, channel, channelid) VALUES (?, ?, ?, ?, ?), (?, ?, ?, ?, ?), (?, ?, ?, ?, ?), (?, ?, ?, ?, ?)");
 				//row 1
-				sql.setString(1, "welcome channel");
+				sql.setString(1, "welcome");
 				sql.setString(2, guild.getName());
 				sql.setString(3, guild.getId());
 				sql.setString(4, welcomeChannel.getName());
 				sql.setString(5, welcomeChannel.getId());
 				
 				//row 2
-				sql.setString(6, "rules channel");
+				sql.setString(6, "rules");
 				sql.setString(7, guild.getName());
 				sql.setString(8, guild.getId());
 				sql.setString(9, rulesChannel.getName());
 				sql.setString(10, rulesChannel.getId());
 				
 				//row 3
-				sql.setString(11, "roles channel");
+				sql.setString(11, "roles");
 				sql.setString(12, guild.getName());
 				sql.setString(13, guild.getId());
 				sql.setString(14, rolesChannel.getName());
 				sql.setString(15, rolesChannel.getId());
 				
 				//row 4
-				sql.setString(16, "logs channel");
+				sql.setString(16, "logs");
 				sql.setString(17, guild.getName());
 				sql.setString(18, guild.getId());
 				sql.setString(19, logsChannel.getName());

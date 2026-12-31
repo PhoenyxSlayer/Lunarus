@@ -102,16 +102,16 @@ public class Kick extends SlashCommand{
 		
 		try {
 			Connection con = main.getConnection();
-			PreparedStatement sql = con.prepareStatement("SELECT channel_config, channelid FROM channels WHERE guildid = ? AND channel_config IN ('logs channel','welcome channel')");
+			PreparedStatement sql = con.prepareStatement("SELECT purpose, channelid FROM channels WHERE guildid = ? AND channel_config IN ('logs channel','welcome channel')");
 			sql.setString(1, e.getGuild().getId());
 			
 			ResultSet r = sql.executeQuery();
 			
 			while(r.next()) {
-				String configType = r.getString("channel_config");
-				String id = r.getString("channelid");
+				String configType = r.getString("purpose");
+				String id = r.getString("channel_id");
 				
-				if(configType.equals("logs channel")) {
+				if(configType.equals("logs")) {
 					logsChannel = id;
 				}else embedChannel = id;
 			}
