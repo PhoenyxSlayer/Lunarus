@@ -22,13 +22,12 @@ public class GuildJoin extends ListenerAdapter{
 		List<TextChannel> rolesChannel = guild.getTextChannelsByName("roles", false);
 		List<TextChannel> logsChannel = guild.getTextChannelsByName("logs", false);
 		
-		EnumSet<Permission> permissions = EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_SEND);
+		EnumSet<Permission> hidden = EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_SEND);
+		EnumSet<Permission> allowed = EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_SEND, Permission.MESSAGE_HISTORY);
 		
 		String guildName = e.getGuild().getName();
 		String guildID = e.getGuild().getId();
 		
-		guild.createTextChannel("lunarus-setup").addPermissionOverride(guild.getPublicRole(), null, permissions).complete();
-		
-		guild.getTextChannelsByName("lunarus-setup", false).get(0).sendMessage("Hi, thank you for adding me to your server! please use the ``/setup`` command to setup the essential channels for logging events before using moderation commands or inviting new people. The essential channels include the:\n``welcome channel``\n``rules channel``\n``roles channel``\n``logs channel``").queue();
+		guild.createTextChannel("lunarus-setup").addPermissionOverride(guild.getPublicRole(), null, hidden).addMemberPermissionOverride(guild.getSelfMember().getIdLong(), allowed, null).queue(channel -> channel.sendMessage("Hi, thank you for adding me to your server! please use the ``/setup`` command to setup the essential channels for logging events before using moderation commands or inviting new people. The essential channels include the:\n``welcome channel``\n``rules channel``\n``roles channel``\n``logs channel``").queue());
 	}
 }

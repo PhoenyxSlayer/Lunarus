@@ -79,8 +79,11 @@ public class JoinEvent extends ListenerAdapter{
 			
 			if(welcomeChannel.isEmpty()) {
 				if(e.getGuild().getTextChannelsByName("lunarus-setup", false).size() == 0) {
-					EnumSet<Permission> permissions = EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_SEND);
-					e.getGuild().createTextChannel("lunarus-setup").addPermissionOverride(e.getGuild().getPublicRole(), null, permissions).complete();
+					
+					EnumSet<Permission> hidden = EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_SEND);
+					EnumSet<Permission> allowed = EnumSet.of(Permission.VIEW_CHANNEL, Permission.MESSAGE_SEND, Permission.MESSAGE_HISTORY);
+					
+					e.getGuild().createTextChannel("lunarus-setup").addPermissionOverride(e.getGuild().getPublicRole(), null, hidden).addMemberPermissionOverride(e.getGuild().getSelfMember().getIdLong(), allowed, null).complete();
 				}
 				e.getGuild().getTextChannelsByName("lunarus-setup", false).get(0).sendMessage("Unable to welcome new member due to setup not being completed");
 			}
